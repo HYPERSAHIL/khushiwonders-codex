@@ -10,7 +10,7 @@ import Footer from "@/components/Footer";
 import SectionDivider from "@/components/SectionDivider";
 import CinematicIntro from "@/components/CinematicIntro";
 import CustomCursor from "@/components/CustomCursor";
-import PullToSurprise from "@/components/PullToSurprise";
+
 
 const Index = () => {
   const [introComplete, setIntroComplete] = useState(false);
