@@ -59,8 +59,6 @@ const HeroSection = () => {
       className="relative min-h-screen hero-gradient flex items-center justify-center overflow-hidden"
       style={{ perspective: "1000px" }}
     >
-      {/* Petal explosion overlay */}
-      <PetalExplosion active={petalActive} originX={petalOrigin.x} originY={petalOrigin.y} />
 
       {/* Parallax background — blobs */}
       <motion.div className="absolute inset-0 will-change-transform" style={{ x: bgX, y: bgY }}>
