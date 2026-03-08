@@ -52,27 +52,6 @@ const HeroSection = () => {
     return () => el?.removeEventListener("mousemove", handleMouse);
   }, [inputX, inputY]);
 
-  // Long press state for petal explosion
-  const [petalActive, setPetalActive] = useState(false);
-  const [petalOrigin, setPetalOrigin] = useState({ x: 0, y: 0 });
-  const longPressTimer = useRef<ReturnType<typeof setTimeout>>();
-
-  const handlePressStart = useCallback((e: React.TouchEvent | React.MouseEvent) => {
-    const rect = imgRef.current?.getBoundingClientRect();
-    if (rect) {
-      setPetalOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-    }
-    longPressTimer.current = setTimeout(() => {
-      setPetalActive(true);
-      // Vibrate if supported
-      if (navigator.vibrate) navigator.vibrate(50);
-      setTimeout(() => setPetalActive(false), 100);
-    }, 500);
-  }, []);
-
-  const handlePressEnd = useCallback(() => {
-    clearTimeout(longPressTimer.current);
-  }, []);
 
   return (
     <section
