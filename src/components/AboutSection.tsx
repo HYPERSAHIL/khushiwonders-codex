@@ -72,6 +72,8 @@ const AboutSection = () => {
               <img
                 src={aboutImg}
                 alt="Khushi at Varanasi Ghats"
+                loading="lazy"
+                decoding="async"
                 className="relative w-full rounded-3xl shadow-xl object-cover aspect-[4/5]"
               />
             </div>

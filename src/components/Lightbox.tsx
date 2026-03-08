@@ -101,6 +101,7 @@ const Lightbox = ({ images, currentIndex, isOpen, onClose, onNext, onPrev }: Lig
             <img
               src={currentImage.src}
               alt={currentImage.caption}
+              decoding="async"
               className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-2xl"
             />
             
