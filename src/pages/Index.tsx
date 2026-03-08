@@ -19,7 +19,7 @@ const Index = () => {
   return (
     <>
       <CustomCursor />
-      <PullToSurprise />
+      
       <AnimatePresence>
         {!introComplete && <CinematicIntro onComplete={handleIntroComplete} />}
       </AnimatePresence>
