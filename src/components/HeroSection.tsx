@@ -1,5 +1,6 @@
-import { motion } from "framer-motion";
-import { Instagram, ChevronDown } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { Instagram } from "lucide-react";
 import profileImg from "@/assets/profile.jpg";
 
 const textReveal = {
@@ -13,40 +14,91 @@ const textReveal = {
 };
 
 const HeroSection = () => {
+  const containerRef = useRef<HTMLElement>(null);
+  const mouseX = useMotionValue(0.5);
+  const mouseY = useMotionValue(0.5);
+
+  // Smooth springs for parallax
+  const smoothX = useSpring(mouseX, { stiffness: 50, damping: 30 });
+  const smoothY = useSpring(mouseY, { stiffness: 50, damping: 30 });
+
+  // Parallax layers at different depths
+  const bgX = useTransform(smoothX, [0, 1], [20, -20]);
+  const bgY = useTransform(smoothY, [0, 1], [20, -20]);
+  const midX = useTransform(smoothX, [0, 1], [30, -30]);
+  const midY = useTransform(smoothY, [0, 1], [30, -30]);
+  const fgX = useTransform(smoothX, [0, 1], [-15, 15]);
+  const fgY = useTransform(smoothY, [0, 1], [-15, 15]);
+
+  // Tilt effect
+  const rotateX = useTransform(smoothY, [0, 1], [3, -3]);
+  const rotateY = useTransform(smoothX, [0, 1], [-3, 3]);
+
+  useEffect(() => {
+    const handleMouse = (e: MouseEvent) => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      mouseX.set((e.clientX - rect.left) / rect.width);
+      mouseY.set((e.clientY - rect.top) / rect.height);
+    };
+
+    const el = containerRef.current;
+    el?.addEventListener("mousemove", handleMouse);
+    return () => el?.removeEventListener("mousemove", handleMouse);
+  }, [mouseX, mouseY]);
+
   return (
-    <section className="relative min-h-screen hero-gradient flex items-center justify-center overflow-hidden">
-      {/* Animated decorative blobs */}
-      <motion.div
-        animate={{ x: [0, 30, -20, 0], y: [0, -20, 10, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-20 left-10 w-72 h-72 bg-sage/30 rounded-full blur-3xl"
-      />
-      <motion.div
-        animate={{ x: [0, -25, 15, 0], y: [0, 15, -25, 0] }}
-        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-20 right-10 w-96 h-96 bg-terracotta/10 rounded-full blur-3xl"
-      />
-      <motion.div
-        animate={{ x: [0, 20, -10, 0], y: [0, -30, 20, 0], scale: [1, 1.2, 0.9, 1] }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-1/3 right-1/4 w-32 h-32 bg-accent/20 rounded-full blur-2xl"
-      />
-
-      {/* Floating particles */}
-      {[...Array(5)].map((_, i) => (
+    <section
+      ref={containerRef}
+      className="relative min-h-screen hero-gradient flex items-center justify-center overflow-hidden"
+      style={{ perspective: "1000px" }}
+    >
+      {/* Parallax background layer — blobs */}
+      <motion.div className="absolute inset-0" style={{ x: bgX, y: bgY }}>
         <motion.div
-          key={i}
-          className="absolute w-1 h-1 bg-primary/30 rounded-full"
-          style={{ top: `${20 + i * 15}%`, left: `${10 + i * 18}%` }}
-          animate={{
-            y: [0, -40, 0],
-            opacity: [0.3, 0.8, 0.3],
-          }}
-          transition={{ duration: 3 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 }}
+          animate={{ x: [0, 30, -20, 0], y: [0, -20, 10, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-20 left-10 w-72 h-72 bg-sage/30 rounded-full blur-3xl"
         />
-      ))}
+        <motion.div
+          animate={{ x: [0, -25, 15, 0], y: [0, 15, -25, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute bottom-20 right-10 w-96 h-96 bg-terracotta/10 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{ x: [0, 20, -10, 0], y: [0, -30, 20, 0], scale: [1, 1.2, 0.9, 1] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-1/3 right-1/4 w-32 h-32 bg-accent/20 rounded-full blur-2xl"
+        />
+      </motion.div>
 
-      <div className="container mx-auto px-6 pt-20 pb-32 relative z-10">
+      {/* Parallax mid layer — particles */}
+      <motion.div className="absolute inset-0" style={{ x: midX, y: midY }}>
+        {[...Array(8)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              width: 2 + (i % 3) * 2,
+              height: 2 + (i % 3) * 2,
+              top: `${10 + i * 11}%`,
+              left: `${5 + i * 12}%`,
+              background: `hsl(var(--${["terracotta", "accent", "sage", "primary"][i % 4]}) / 0.3)`,
+            }}
+            animate={{
+              y: [0, -30 - i * 5, 0],
+              opacity: [0.2, 0.7, 0.2],
+            }}
+            transition={{ duration: 3 + i * 0.5, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
+          />
+        ))}
+      </motion.div>
+
+      {/* Foreground content with tilt */}
+      <motion.div
+        className="container mx-auto px-6 pt-20 pb-32 relative z-10"
+        style={{ x: fgX, y: fgY, rotateX, rotateY }}
+      >
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
           {/* Profile Image with rotating border */}
           <motion.div
@@ -65,7 +117,11 @@ const HeroSection = () => {
                   background: "conic-gradient(from 0deg, hsl(var(--terracotta) / 0.4), hsl(var(--accent) / 0.4), hsl(var(--sage) / 0.4), hsl(var(--terracotta) / 0.4))",
                 }}
               />
-              <div className="absolute -inset-6 bg-gradient-to-br from-terracotta/30 via-accent/30 to-sage/30 rounded-full blur-2xl group-hover:blur-3xl transition-all duration-500" />
+              <motion.div
+                animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.5, 0.3] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="absolute -inset-6 bg-gradient-to-br from-terracotta/30 via-accent/30 to-sage/30 rounded-full blur-2xl"
+              />
               <div className="absolute -inset-1 bg-gradient-to-br from-terracotta to-accent rounded-full opacity-60" />
               <motion.img
                 src={profileImg}
@@ -73,7 +129,7 @@ const HeroSection = () => {
                 decoding="async"
                 fetchPriority="high"
                 className="relative w-44 h-44 md:w-52 md:h-52 rounded-full object-cover border-4 border-cream shadow-2xl"
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ scale: 1.08, rotate: 3 }}
                 transition={{ type: "spring", stiffness: 300 }}
               />
             </div>
@@ -90,7 +146,7 @@ const HeroSection = () => {
             ✦ Welcome to my world ✦
           </motion.p>
 
-          {/* Name with character stagger effect */}
+          {/* Name */}
           <motion.h1
             custom={1}
             variants={textReveal}
@@ -131,8 +187,8 @@ const HeroSection = () => {
           >
             <motion.a
               href="#gallery"
-              whileHover={{ y: -3, boxShadow: "0 20px 40px rgba(205, 133, 63, 0.3)" }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ y: -4, boxShadow: "0 25px 50px rgba(205, 133, 63, 0.35)" }}
+              whileTap={{ scale: 0.95 }}
               className="px-8 py-4 bg-primary text-primary-foreground rounded-full font-body font-medium hover:bg-primary/90 transition-colors duration-300 shadow-lg"
             >
               View My Gallery
@@ -141,8 +197,8 @@ const HeroSection = () => {
               href="https://www.instagram.com/khushiwonders/"
               target="_blank"
               rel="noopener noreferrer"
-              whileHover={{ y: -3, backgroundColor: "hsl(var(--primary) / 0.1)" }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ y: -4, backgroundColor: "hsl(var(--primary) / 0.1)" }}
+              whileTap={{ scale: 0.95 }}
               className="group px-8 py-4 glass-card rounded-full font-body font-medium text-foreground transition-colors duration-300 flex items-center justify-center gap-2"
             >
               <motion.span
@@ -155,7 +211,7 @@ const HeroSection = () => {
             </motion.a>
           </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Scroll indicator */}
       <motion.div
