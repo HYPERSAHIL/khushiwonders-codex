@@ -132,23 +132,11 @@ const HeroSection = () => {
                 alt="Khushi Shukla"
                 decoding="async"
                 fetchPriority="high"
-                className="relative w-44 h-44 md:w-52 md:h-52 rounded-full object-cover border-4 border-cream shadow-2xl select-none"
-                style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
-                onContextMenu={(e) => e.preventDefault()}
-                draggable={false}
+                className="relative w-44 h-44 md:w-52 md:h-52 rounded-full object-cover border-4 border-cream shadow-2xl"
                 whileHover={{ scale: 1.08, rotate: 3 }}
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 300 }}
               />
-              {/* Long press hint on mobile */}
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2, duration: 0.5 }}
-                className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] font-body text-muted-foreground/50 whitespace-nowrap md:hidden"
-              >
-                Hold for surprise ✨
-              </motion.p>
             </div>
           </motion.div>
 
