@@ -146,11 +146,21 @@
 
   .hero-gradient {
     background: linear-gradient(
-      135deg,
+      160deg,
       hsl(var(--cream)) 0%,
-      hsl(var(--sand) / 0.8) 40%,
-      hsl(var(--sage) / 0.4) 100%
+      hsl(var(--sand) / 0.6) 30%,
+      hsl(var(--sage) / 0.25) 70%,
+      hsl(var(--cream)) 100%
     );
+  }
+
+  .section-divider {
+    @apply relative;
+  }
+
+  .section-divider::before {
+    content: '';
+    @apply absolute top-0 left-1/2 -translate-x-1/2 w-24 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent;
   }
 }
 
@@ -180,6 +190,19 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  .animate-shimmer {
+    animation: shimmer 2s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
     }
   }
 }
