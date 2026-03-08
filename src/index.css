@@ -5,6 +5,10 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    overscroll-behavior-y: contain;
+    -webkit-touch-callout: none;
+  }
   :root {
     /* Earthy, nature-inspired palette */
     --background: 30 30% 98%;
