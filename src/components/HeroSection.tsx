@@ -78,7 +78,7 @@ const HeroSection = () => {
             className="text-4xl md:text-6xl lg:text-7xl font-heading font-semibold mb-6 leading-tight"
           >
             Hi, I'm{" "}
-            <span className="text-gradient hero-gradient-text">Khushi Shukla</span>
+            <span className="text-gradient block md:inline">Khushi Shukla</span>
           </motion.h1>
 
           {/* Tagline */}
