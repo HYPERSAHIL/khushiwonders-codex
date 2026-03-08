@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Send, CheckCircle, AlertCircle } from "lucide-react";
+import { staggerContainer, fadeUp, scaleUp, viewportOnce } from "@/lib/animations";
 
 const NewsletterSection = () => {
   const [email, setEmail] = useState("");
@@ -9,16 +10,13 @@ const NewsletterSection = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     const trimmed = email.trim();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setStatus("error");
       setMessage("Please enter a valid email address.");
       return;
     }
-
     setStatus("loading");
-
     try {
       const res = await fetch("https://api.buttondown.com/v1/subscribers", {
         method: "POST",
@@ -28,16 +26,14 @@ const NewsletterSection = () => {
         },
         body: JSON.stringify({ email_address: trimmed }),
       });
-
       if (res.ok || res.status === 201) {
         setStatus("success");
         setMessage("Welcome aboard! Check your inbox to confirm 🌿");
         setEmail("");
       } else {
         const data = await res.json().catch(() => null);
-        const errMsg = data?.detail || data?.email_address?.[0] || "Something went wrong. Please try again.";
         setStatus("error");
-        setMessage(errMsg);
+        setMessage(data?.detail || data?.email_address?.[0] || "Something went wrong. Please try again.");
       }
     } catch {
       setStatus("error");
@@ -51,24 +47,24 @@ const NewsletterSection = () => {
 
       <div className="container mx-auto px-6 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnce}
           className="max-w-xl mx-auto text-center"
         >
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mb-6">
+          <motion.div variants={scaleUp} className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mb-6">
             <Mail className="w-6 h-6 text-primary" />
-          </div>
+          </motion.div>
 
-          <h2 className="text-3xl md:text-4xl font-heading font-semibold mb-4">
+          <motion.h2 variants={fadeUp} className="text-3xl md:text-4xl font-heading font-semibold mb-4">
             Stay in the Loop
-          </h2>
-          <p className="text-muted-foreground font-body text-lg mb-10">
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-muted-foreground font-body text-lg mb-10">
             Get my latest photos, stories & musings — straight to your inbox.
-          </p>
+          </motion.p>
 
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
+          <motion.form variants={fadeUp} onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
             <input
               type="email"
               value={email}
@@ -93,25 +89,16 @@ const NewsletterSection = () => {
               )}
               Subscribe
             </button>
-          </form>
+          </motion.form>
 
           {status === "success" && (
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-5 flex items-center justify-center gap-2 text-sm font-body text-primary"
-            >
+            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-5 flex items-center justify-center gap-2 text-sm font-body text-primary">
               <CheckCircle className="w-4 h-4" />
               {message}
             </motion.p>
           )}
-
           {status === "error" && (
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-5 flex items-center justify-center gap-2 text-sm font-body text-destructive"
-            >
+            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-5 flex items-center justify-center gap-2 text-sm font-body text-destructive">
               <AlertCircle className="w-4 h-4" />
               {message}
             </motion.p>
