@@ -72,24 +72,24 @@ const HeroSection = () => {
         />
       </motion.div>
 
-      {/* Parallax mid layer — particles */}
-      <motion.div className="absolute inset-0" style={{ x: midX, y: midY }}>
-        {[...Array(8)].map((_, i) => (
+      {/* Parallax mid layer — particles (reduced for perf) */}
+      <motion.div className="absolute inset-0 will-change-transform" style={{ x: midX, y: midY }}>
+        {[...Array(5)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute rounded-full"
+            className="absolute rounded-full will-change-transform"
             style={{
               width: 2 + (i % 3) * 2,
               height: 2 + (i % 3) * 2,
-              top: `${10 + i * 11}%`,
-              left: `${5 + i * 12}%`,
+              top: `${15 + i * 17}%`,
+              left: `${8 + i * 18}%`,
               background: `hsl(var(--${["terracotta", "accent", "sage", "primary"][i % 4]}) / 0.3)`,
             }}
             animate={{
-              y: [0, -30 - i * 5, 0],
-              opacity: [0.2, 0.7, 0.2],
+              y: [0, -25 - i * 4, 0],
+              opacity: [0.2, 0.6, 0.2],
             }}
-            transition={{ duration: 3 + i * 0.5, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
+            transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.4 }}
           />
         ))}
       </motion.div>
