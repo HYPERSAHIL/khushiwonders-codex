@@ -89,10 +89,18 @@ const Header = () => {
                   key={link.label}
                   href={link.href}
                   onClick={(e) => scrollToSection(e, link.href)}
-                  className="font-body text-sm tracking-wide text-muted-foreground hover:text-primary transition-colors relative group"
+                  className={cn(
+                    "font-body text-sm tracking-wide transition-colors relative group",
+                    activeSection === link.href 
+                      ? "text-primary font-medium" 
+                      : "text-muted-foreground hover:text-primary"
+                  )}
                 >
                   {link.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
+                  <span className={cn(
+                    "absolute -bottom-1 left-0 h-0.5 bg-primary transition-all duration-300",
+                    activeSection === link.href ? "w-full" : "w-0 group-hover:w-full"
+                  )} />
                 </a>
               ))}
               <a
