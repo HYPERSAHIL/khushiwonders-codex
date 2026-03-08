@@ -1,8 +1,8 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Instagram } from "lucide-react";
 import profileImg from "@/assets/profile.jpg";
-import PetalExplosion from "./PetalExplosion";
+
 
 const textReveal = {
   hidden: { opacity: 0, y: 40, filter: "blur(8px)" },
@@ -52,27 +52,6 @@ const HeroSection = () => {
     return () => el?.removeEventListener("mousemove", handleMouse);
   }, [inputX, inputY]);
 
-  // Long press state for petal explosion
-  const [petalActive, setPetalActive] = useState(false);
-  const [petalOrigin, setPetalOrigin] = useState({ x: 0, y: 0 });
-  const longPressTimer = useRef<ReturnType<typeof setTimeout>>();
-
-  const handlePressStart = useCallback((e: React.TouchEvent | React.MouseEvent) => {
-    const rect = imgRef.current?.getBoundingClientRect();
-    if (rect) {
-      setPetalOrigin({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-    }
-    longPressTimer.current = setTimeout(() => {
-      setPetalActive(true);
-      // Vibrate if supported
-      if (navigator.vibrate) navigator.vibrate(50);
-      setTimeout(() => setPetalActive(false), 100);
-    }, 500);
-  }, []);
-
-  const handlePressEnd = useCallback(() => {
-    clearTimeout(longPressTimer.current);
-  }, []);
 
   return (
     <section
@@ -80,8 +59,6 @@ const HeroSection = () => {
       className="relative min-h-screen hero-gradient flex items-center justify-center overflow-hidden"
       style={{ perspective: "1000px" }}
     >
-      {/* Petal explosion overlay */}
-      <PetalExplosion active={petalActive} originX={petalOrigin.x} originY={petalOrigin.y} />
 
       {/* Parallax background — blobs */}
       <motion.div className="absolute inset-0 will-change-transform" style={{ x: bgX, y: bgY }}>
@@ -127,17 +104,11 @@ const HeroSection = () => {
         style={{ x: fgX, y: fgY, rotateX, rotateY }}
       >
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
-          {/* Profile Image — long press for petal explosion */}
           <motion.div
             initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             className="mb-10"
-            onTouchStart={handlePressStart}
-            onTouchEnd={handlePressEnd}
-            onMouseDown={handlePressStart}
-            onMouseUp={handlePressEnd}
-            onMouseLeave={handlePressEnd}
           >
             <div className="relative group select-none">
               {/* Rotating glow ring */}
@@ -161,23 +132,11 @@ const HeroSection = () => {
                 alt="Khushi Shukla"
                 decoding="async"
                 fetchPriority="high"
-                className="relative w-44 h-44 md:w-52 md:h-52 rounded-full object-cover border-4 border-cream shadow-2xl select-none"
-                style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
-                onContextMenu={(e) => e.preventDefault()}
-                draggable={false}
+                className="relative w-44 h-44 md:w-52 md:h-52 rounded-full object-cover border-4 border-cream shadow-2xl"
                 whileHover={{ scale: 1.08, rotate: 3 }}
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 300 }}
               />
-              {/* Long press hint on mobile */}
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2, duration: 0.5 }}
-                className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] font-body text-muted-foreground/50 whitespace-nowrap md:hidden"
-              >
-                Hold for surprise ✨
-              </motion.p>
             </div>
           </motion.div>
 
