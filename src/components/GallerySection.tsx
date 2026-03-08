@@ -1,35 +1,51 @@
 import { motion } from "framer-motion";
-import { Instagram } from "lucide-react";
-import { useEffect } from "react";
+import { Instagram, ExternalLink, Heart } from "lucide-react";
+import { useState } from "react";
+import gallery1 from "@/assets/gallery-1.jpg";
+import gallery2 from "@/assets/gallery-2.jpg";
+import gallery3 from "@/assets/gallery-3.jpg";
+import gallery4 from "@/assets/gallery-4.jpg";
+import gallery5 from "@/assets/gallery-5.jpg";
 
 const GallerySection = () => {
-  const instagramPosts = [
-    "DPY--lEDJdI",
-    "DPYh1EcEl6Q", 
-    "DPYhjhnkszh",
-    "DPYnLGtjJJN",
-    "DPYV2CFjv1L",
-    "DPX5sSSiBR_",
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const images = [
+    {
+      src: gallery1,
+      caption: "Nature... Tera mera rista hai kaisa 🫂🌸",
+      link: "https://www.instagram.com/p/DPY--lEDJdI/",
+    },
+    {
+      src: gallery2,
+      caption: "Ghats of Varanasi — Spirituality & Divine Nature",
+      link: "https://www.instagram.com/p/DPYh1EcEl6Q/",
+    },
+    {
+      src: gallery3,
+      caption: "Sky Photography — Views for days 🌧️",
+      link: "https://www.instagram.com/p/DPYhjhnkszh/",
+    },
+    {
+      src: gallery4,
+      caption: "Nature feeds my soul — Creating memories ❤️",
+      link: "https://www.instagram.com/p/DPYV2CFjv1L/",
+    },
+    {
+      src: gallery5,
+      caption: "In the silence between day and night, I found my own light",
+      link: "https://www.instagram.com/p/DPX5sSSiBR_/",
+    },
   ];
 
-  useEffect(() => {
-    // Load Instagram embed script
-    const script = document.createElement("script");
-    script.src = "https://www.instagram.com/embed.js";
-    script.async = true;
-    document.body.appendChild(script);
-
-    // Process embeds when script loads
-    script.onload = () => {
-      if ((window as any).instgrm) {
-        (window as any).instgrm.Embeds.process();
-      }
-    };
-
-    return () => {
-      document.body.removeChild(script);
-    };
-  }, []);
+  // Masonry-style sizes for visual interest
+  const sizeClasses = [
+    "md:col-span-2 md:row-span-2",
+    "md:col-span-1 md:row-span-1",
+    "md:col-span-1 md:row-span-1",
+    "md:col-span-1 md:row-span-2",
+    "md:col-span-2 md:row-span-1",
+  ];
 
   return (
     <section id="gallery" className="py-24 md:py-32 nature-gradient relative">
@@ -53,46 +69,60 @@ const GallerySection = () => {
           </p>
         </motion.div>
 
-        {/* Instagram Embeds Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {instagramPosts.map((postId, index) => (
-            <motion.div
-              key={postId}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
+        {/* Masonry Gallery Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 auto-rows-[280px] gap-4">
+          {images.map((image, index) => (
+            <motion.a
+              key={index}
+              href={image.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="flex justify-center"
+              transition={{ duration: 0.5, delay: index * 0.08 }}
+              className={`group relative overflow-hidden rounded-2xl cursor-pointer ${sizeClasses[index]}`}
+              onMouseEnter={() => setHoveredIndex(index)}
+              onMouseLeave={() => setHoveredIndex(null)}
             >
-              <blockquote
-                className="instagram-media"
-                data-instgrm-captioned
-                data-instgrm-permalink={`https://www.instagram.com/p/${postId}/`}
-                data-instgrm-version="14"
-                style={{
-                  background: "#FFF",
-                  border: "0",
-                  borderRadius: "12px",
-                  boxShadow: "0 0 1px 0 rgba(0,0,0,0.5), 0 1px 10px 0 rgba(0,0,0,0.15)",
-                  margin: "1px",
-                  maxWidth: "540px",
-                  minWidth: "326px",
-                  padding: "0",
-                  width: "100%",
-                }}
-              >
-                <div style={{ padding: "16px" }}>
-                  <a
-                    href={`https://www.instagram.com/p/${postId}/`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline font-body"
-                  >
-                    View this post on Instagram
-                  </a>
+              {/* Image */}
+              <img
+                src={image.src}
+                alt={image.caption}
+                className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-75"
+              />
+
+              {/* Gradient Overlay - always subtle, stronger on hover */}
+              <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+              {/* Instagram icon - top right */}
+              <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
+                <div className="w-9 h-9 rounded-full bg-background/20 backdrop-blur-sm flex items-center justify-center border border-background/30">
+                  <Instagram className="w-4 h-4 text-background" />
                 </div>
-              </blockquote>
-            </motion.div>
+              </div>
+
+              {/* Caption - bottom */}
+              <div className="absolute bottom-0 left-0 right-0 p-5 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+                <p className="text-background font-body text-sm leading-relaxed line-clamp-2 drop-shadow-lg">
+                  {image.caption}
+                </p>
+                <div className="flex items-center gap-2 mt-2 text-background/70">
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span className="text-xs font-body">View on Instagram</span>
+                </div>
+              </div>
+
+              {/* Like animation on hover */}
+              <motion.div
+                className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                initial={false}
+                animate={hoveredIndex === index ? { scale: [0, 1.2, 1], opacity: [0, 1, 0] } : {}}
+                transition={{ duration: 0.6 }}
+              >
+                <Heart className="w-12 h-12 text-background fill-background drop-shadow-lg" />
+              </motion.div>
+            </motion.a>
           ))}
         </div>
 
