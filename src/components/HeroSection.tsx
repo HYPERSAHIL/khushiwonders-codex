@@ -25,6 +25,8 @@ const HeroSection = () => {
               <img
                 src={profileImg}
                 alt="Khushi Shukla"
+                decoding="async"
+                fetchPriority="high"
                 className="relative w-44 h-44 md:w-52 md:h-52 rounded-full object-cover border-4 border-cream shadow-2xl"
               />
             </div>
