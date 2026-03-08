@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Instagram } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("#");
 
   const navLinks = [
     { label: "Home", href: "#" },
@@ -16,8 +18,27 @@ const Header = () => {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
+      
+      // Detect active section
+      const sections = ["contact", "gallery", "about"];
+      let currentSection = "#";
+      
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const rect = element.getBoundingClientRect();
+          if (rect.top <= 150) {
+            currentSection = `#${section}`;
+            break;
+          }
+        }
+      }
+      
+      setActiveSection(currentSection);
     };
+    
     window.addEventListener("scroll", handleScroll);
+    handleScroll(); // Initial check
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -68,10 +89,18 @@ const Header = () => {
                   key={link.label}
                   href={link.href}
                   onClick={(e) => scrollToSection(e, link.href)}
-                  className="font-body text-sm tracking-wide text-muted-foreground hover:text-primary transition-colors relative group"
+                  className={cn(
+                    "font-body text-sm tracking-wide transition-colors relative group",
+                    activeSection === link.href 
+                      ? "text-primary font-medium" 
+                      : "text-muted-foreground hover:text-primary"
+                  )}
                 >
                   {link.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
+                  <span className={cn(
+                    "absolute -bottom-1 left-0 h-0.5 bg-primary transition-all duration-300",
+                    activeSection === link.href ? "w-full" : "w-0 group-hover:w-full"
+                  )} />
                 </a>
               ))}
               <a
