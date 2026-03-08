@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Instagram } from "lucide-react";
 import profileImg from "@/assets/profile.jpg";
-import PetalExplosion from "./PetalExplosion";
+
 
 const textReveal = {
   hidden: { opacity: 0, y: 40, filter: "blur(8px)" },
