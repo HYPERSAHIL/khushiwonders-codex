@@ -2,7 +2,6 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Instagram } from "lucide-react";
 import profileImg from "@/assets/profile.jpg";
-import { useGyroscope } from "@/hooks/use-gyroscope";
 import PetalExplosion from "./PetalExplosion";
 
 const textReveal = {
@@ -23,8 +22,7 @@ const HeroSection = () => {
   const inputX = useMotionValue(0.5);
   const inputY = useMotionValue(0.5);
 
-  // Hook up gyroscope (no-ops on desktop)
-  useGyroscope(inputX, inputY);
+  // No gyroscope — keep inputs at center for stable parallax
 
   // Smooth springs for parallax
   const smoothX = useSpring(inputX, { stiffness: 50, damping: 30 });
