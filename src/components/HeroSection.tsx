@@ -104,17 +104,11 @@ const HeroSection = () => {
         style={{ x: fgX, y: fgY, rotateX, rotateY }}
       >
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto">
-          {/* Profile Image — long press for petal explosion */}
           <motion.div
             initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             className="mb-10"
-            onTouchStart={handlePressStart}
-            onTouchEnd={handlePressEnd}
-            onMouseDown={handlePressStart}
-            onMouseUp={handlePressEnd}
-            onMouseLeave={handlePressEnd}
           >
             <div className="relative group select-none">
               {/* Rotating glow ring */}
