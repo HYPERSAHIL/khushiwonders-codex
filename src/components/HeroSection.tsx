@@ -132,7 +132,10 @@ const HeroSection = () => {
                 alt="Khushi Shukla"
                 decoding="async"
                 fetchPriority="high"
-                className="relative w-44 h-44 md:w-52 md:h-52 rounded-full object-cover border-4 border-cream shadow-2xl"
+                className="relative w-44 h-44 md:w-52 md:h-52 rounded-full object-cover border-4 border-cream shadow-2xl select-none"
+                style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" } as React.CSSProperties}
+                onContextMenu={(e) => e.preventDefault()}
+                draggable={false}
                 whileHover={{ scale: 1.08, rotate: 3 }}
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 300 }}
