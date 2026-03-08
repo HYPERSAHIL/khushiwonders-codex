@@ -60,6 +60,7 @@ const PullToSurprise = () => {
       if (startY.current === 0) return;
       const diff = e.touches[0].clientY - startY.current;
       if (diff > 0 && window.scrollY <= 0) {
+        e.preventDefault(); // prevent pull-to-refresh
         setPullY(Math.min(diff * 0.5, 120));
       }
     };
