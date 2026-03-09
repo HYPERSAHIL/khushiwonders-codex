@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_privileges: {
+        Row: {
+          created_at: string
+          id: string
+          permission: Database["public"]["Enums"]["admin_permission"]
+          section: Database["public"]["Enums"]["admin_section"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          permission?: Database["public"]["Enums"]["admin_permission"]
+          section: Database["public"]["Enums"]["admin_section"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          permission?: Database["public"]["Enums"]["admin_permission"]
+          section?: Database["public"]["Enums"]["admin_section"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      admin_profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          is_super_admin: boolean
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name: string
+          id?: string
+          is_super_admin?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          is_super_admin?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       guestbook: {
         Row: {
           created_at: string
@@ -56,15 +104,119 @@ export type Database = {
         }
         Relationships: []
       }
+      site_content: {
+        Row: {
+          author_id: string | null
+          body: string | null
+          content_type: string
+          cover_image: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          metadata: Json | null
+          published: boolean
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          body?: string | null
+          content_type?: string
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          metadata?: Json | null
+          published?: boolean
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string | null
+          content_type?: string
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          metadata?: Json | null
+          published?: boolean
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_visitors: {
+        Row: {
+          created_at: string
+          device_type: string | null
+          duration_seconds: number | null
+          id: string
+          ip_address: string | null
+          page_path: string
+          referrer: string | null
+          screen_height: number | null
+          screen_width: number | null
+          scroll_depth: number | null
+          session_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          device_type?: string | null
+          duration_seconds?: number | null
+          id?: string
+          ip_address?: string | null
+          page_path: string
+          referrer?: string | null
+          screen_height?: number | null
+          screen_width?: number | null
+          scroll_depth?: number | null
+          session_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          device_type?: string | null
+          duration_seconds?: number | null
+          id?: string
+          ip_address?: string | null
+          page_path?: string
+          referrer?: string | null
+          screen_height?: number | null
+          screen_width?: number | null
+          scroll_depth?: number | null
+          session_id?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_admin_privilege: {
+        Args: {
+          _min_permission: Database["public"]["Enums"]["admin_permission"]
+          _section: Database["public"]["Enums"]["admin_section"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_super_admin: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      admin_permission: "view" | "edit" | "manage"
+      admin_section:
+        | "guestbook"
+        | "analytics"
+        | "users"
+        | "newsletter"
+        | "content"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -191,6 +343,15 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      admin_permission: ["view", "edit", "manage"],
+      admin_section: [
+        "guestbook",
+        "analytics",
+        "users",
+        "newsletter",
+        "content",
+      ],
+    },
   },
 } as const
