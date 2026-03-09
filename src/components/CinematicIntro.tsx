@@ -2,16 +2,16 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const CinematicIntro = ({ onComplete }: { onComplete: () => void }) => {
-  const [phase, setPhase] = useState<"burst" | "name" | "exit">("burst");
+  const [phase, setPhase] = useState<"burst" | "name" | "tagline" | "exit">("burst");
 
   useEffect(() => {
     const t1 = setTimeout(() => setPhase("name"), 400);
-    const t2 = setTimeout(() => setPhase("exit"), 1600);
-    const t3 = setTimeout(onComplete, 2100);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    const t2 = setTimeout(() => setPhase("tagline"), 1100);
+    const t3 = setTimeout(() => setPhase("exit"), 2600);
+    const t4 = setTimeout(onComplete, 3200);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
   }, [onComplete]);
 
-  // Fewer particles — 20 instead of 40
   const particles = Array.from({ length: 20 }, (_, i) => {
     const angle = (i / 20) * Math.PI * 2;
     const radius = 150 + Math.random() * 200;
@@ -31,7 +31,7 @@ const CinematicIntro = ({ onComplete }: { onComplete: () => void }) => {
         style={{ background: "hsl(var(--bark))" }}
         initial={{ opacity: 1 }}
         animate={phase === "exit" ? { opacity: 0 } : { opacity: 1 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.6 }}
       >
         {/* Radial glow */}
         <div
@@ -66,19 +66,50 @@ const CinematicIntro = ({ onComplete }: { onComplete: () => void }) => {
           transition={{ duration: 1.4, ease: "easeOut" }}
         />
 
-        {/* Name */}
-        <div className="relative z-10 text-center">
-          {phase !== "burst" && (
-            <motion.h1
-              className="text-5xl md:text-7xl lg:text-8xl font-heading font-semibold"
-              style={{ color: "hsl(var(--cream))" }}
-              initial={{ opacity: 0, y: 20, filter: "blur(16px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Khushi<span style={{ color: "hsl(var(--terracotta))" }}>.</span>
-            </motion.h1>
-          )}
+        {/* Text block */}
+        <div className="relative z-10 text-center flex flex-col items-center gap-3">
+          {/* Name */}
+          <AnimatePresence>
+            {(phase === "name" || phase === "tagline" || phase === "exit") && (
+              <motion.h1
+                className="text-5xl md:text-7xl lg:text-8xl font-heading font-semibold"
+                style={{ color: "hsl(var(--cream))" }}
+                initial={{ opacity: 0, y: 24, filter: "blur(16px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              >
+                Khushi<span style={{ color: "hsl(var(--terracotta))" }}>.</span>
+              </motion.h1>
+            )}
+          </AnimatePresence>
+
+          {/* Divider line */}
+          <AnimatePresence>
+            {(phase === "tagline" || phase === "exit") && (
+              <motion.div
+                className="h-px w-40"
+                style={{ background: "hsl(var(--terracotta) / 0.5)" }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+              />
+            )}
+          </AnimatePresence>
+
+          {/* Tagline */}
+          <AnimatePresence>
+            {(phase === "tagline" || phase === "exit") && (
+              <motion.p
+                className="text-sm md:text-base tracking-[0.35em] uppercase font-body font-light"
+                style={{ color: "hsl(var(--cream) / 0.65)" }}
+                initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              >
+                through my lens
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Horizontal sweep */}
