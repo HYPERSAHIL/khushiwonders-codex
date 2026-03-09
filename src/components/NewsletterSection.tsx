@@ -19,22 +19,21 @@ const NewsletterSection = () => {
     }
     setStatus("loading");
     try {
-      const res = await fetch("https://api.buttondown.com/v1/subscribers", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Token a5bfd578-3dad-47f3-b9c3-b3772ecd53b3",
-        },
-        body: JSON.stringify({ email_address: trimmed }),
+      const { data, error } = await supabase.functions.invoke("newsletter-subscribe", {
+        body: { email: trimmed },
       });
-      if (res.ok || res.status === 201) {
+      if (error) {
+        setStatus("error");
+        setMessage("Something went wrong. Please try again.");
+        return;
+      }
+      if (data?.success) {
         setStatus("success");
         setMessage("Welcome aboard! Check your inbox to confirm 🌿");
         setEmail("");
       } else {
-        const data = await res.json().catch(() => null);
         setStatus("error");
-        setMessage(data?.detail || data?.email_address?.[0] || "Something went wrong. Please try again.");
+        setMessage(data?.error || "Something went wrong. Please try again.");
       }
     } catch {
       setStatus("error");
