@@ -177,7 +177,7 @@ const Admin = () => {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.functions.invoke("guestbook-admin", {
-        body: { action: "delete", password: storedPassword, id },
+        body: { action: "delete", token: adminToken, id },
       });
       if (error) throw error;
     },
