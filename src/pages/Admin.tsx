@@ -192,7 +192,7 @@ const Admin = () => {
     mutationFn: async (ids: string[]) => {
       const promises = ids.map((id) =>
         supabase.functions.invoke("guestbook-admin", {
-          body: { action: "delete", password: storedPassword, id },
+          body: { action: "delete", token: adminToken, id },
         })
       );
       await Promise.all(promises);
