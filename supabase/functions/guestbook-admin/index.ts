@@ -64,7 +64,12 @@ async function validateAdminToken(token: string, secret: string): Promise<boolea
     if (!expires || !hmac || Date.now() > expires) return false;
     const payload = `admin:${expires}`;
     const expected = await createHmacToken(payload, secret);
-    return hmac === expected;
+    // Constant-time comparison to prevent timing attacks
+    const enc = new TextEncoder();
+    const a = enc.encode(hmac);
+    const b = enc.encode(expected);
+    if (a.length !== b.length) return false;
+    return crypto.subtle.timingSafeEqual(a, b);
   } catch {
     return false;
   }
