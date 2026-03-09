@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Send, CheckCircle, AlertCircle, Sparkles } from "lucide-react";
 import { staggerContainer, fadeUp, rotateIn, springUp, viewportOnce } from "@/lib/animations";
+import { supabase } from "@/integrations/supabase/client";
 
 const NewsletterSection = () => {
   const [email, setEmail] = useState("");
