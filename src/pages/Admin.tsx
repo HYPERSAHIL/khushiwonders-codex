@@ -64,14 +64,13 @@ const Admin = () => {
   const { data: entries = [], isLoading, isFetching } = useQuery({
     queryKey: ["guestbook-admin"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("guestbook")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data, error } = await supabase.functions.invoke("guestbook-admin", {
+        body: { action: "list", token: adminToken },
+      });
       if (error) throw error;
-      return data as GuestbookEntry[];
+      return (data?.entries ?? []) as GuestbookEntry[];
     },
-    enabled: authenticated,
+    enabled: authenticated && !!adminToken,
   });
 
   // Stats

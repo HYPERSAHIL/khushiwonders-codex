@@ -81,7 +81,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const forwardedFor = req.headers.get("x-forwarded-for")?.split(",");
+    const clientIP = forwardedFor?.at(-1)?.trim() || "unknown";
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -141,6 +142,18 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return new Response(
         JSON.stringify({ success: true }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    if (action === "list") {
+      const { data, error } = await supabase
+        .from("guestbook")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return new Response(
+        JSON.stringify({ success: true, entries: data }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
