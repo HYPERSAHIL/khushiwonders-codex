@@ -20,6 +20,7 @@ const Index = () => {
   return (
     <>
       <CustomCursor />
+      <CreditBadge />
       
       <AnimatePresence>
         {!introComplete && <CinematicIntro onComplete={handleIntroComplete} />}
