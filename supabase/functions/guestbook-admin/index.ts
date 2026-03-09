@@ -6,39 +6,29 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-// Simple in-memory rate limiting for brute-force protection
-const failedAttempts = new Map<string, { count: number; lastAttempt: number }>();
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_MS = 5 * 60 * 1000; // 5 minutes
-
-function getClientIP(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-         req.headers.get("cf-connecting-ip") || 
-         "unknown";
+async function checkRateLimit(
+  supabase: ReturnType<typeof createClient>,
+  key: string,
+  action: string,
+  maxAttempts: number,
+  windowMinutes: number
+): Promise<boolean> {
+  const windowStart = new Date(Date.now() - windowMinutes * 60 * 1000).toISOString();
+  const { count } = await supabase
+    .from("rate_limits")
+    .select("*", { count: "exact", head: true })
+    .eq("key", key)
+    .eq("action", action)
+    .gte("timestamp", windowStart);
+  return (count ?? 0) >= maxAttempts;
 }
 
-function isRateLimited(ip: string): boolean {
-  const record = failedAttempts.get(ip);
-  if (!record) return false;
-  if (Date.now() - record.lastAttempt > LOCKOUT_MS) {
-    failedAttempts.delete(ip);
-    return false;
-  }
-  return record.count >= MAX_ATTEMPTS;
-}
-
-function recordFailedAttempt(ip: string): void {
-  const record = failedAttempts.get(ip);
-  if (record) {
-    record.count++;
-    record.lastAttempt = Date.now();
-  } else {
-    failedAttempts.set(ip, { count: 1, lastAttempt: Date.now() });
-  }
-}
-
-function clearFailedAttempts(ip: string): void {
-  failedAttempts.delete(ip);
+async function recordAttempt(
+  supabase: ReturnType<typeof createClient>,
+  key: string,
+  action: string
+) {
+  await supabase.from("rate_limits").insert({ key, action });
 }
 
 Deno.serve(async (req) => {
@@ -47,35 +37,32 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const clientIP = getClientIP(req);
+    const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
-    if (isRateLimited(clientIP)) {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const { action, password, id, name, message } = await req.json();
+
+    // Check rate limit for login attempts: 5 per IP per 15 minutes
+    if (await checkRateLimit(supabase, clientIP, "admin_login", 5, 15)) {
       return new Response(
         JSON.stringify({ error: "Too many failed attempts. Please try again later." }),
         { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const { action, password, id, name, message } = await req.json();
-
     const adminPassword = Deno.env.get("ADMIN_PASSWORD");
     if (!password || password !== adminPassword) {
-      recordFailedAttempt(clientIP);
-      // Add delay to slow down brute force
+      await recordAttempt(supabase, clientIP, "admin_login");
       await new Promise(r => setTimeout(r, 1500));
       return new Response(
         JSON.stringify({ error: "Invalid password" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    // Successful auth — clear failed attempts
-    clearFailedAttempts(clientIP);
-
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
 
     if (action === "delete") {
       const { error } = await supabase.from("guestbook").delete().eq("id", id);

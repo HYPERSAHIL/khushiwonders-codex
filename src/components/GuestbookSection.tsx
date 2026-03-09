@@ -36,8 +36,11 @@ const GuestbookSection = () => {
 
   const addEntry = useMutation({
     mutationFn: async ({ name, message }: { name: string; message: string }) => {
-      const { error } = await supabase.from("guestbook").insert({ name, message });
+      const { data, error } = await supabase.functions.invoke("guestbook-submit", {
+        body: { name, message },
+      });
       if (error) throw error;
+      if (!data?.success) throw new Error(data?.error || "Failed to submit");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["guestbook"] });
