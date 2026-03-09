@@ -208,7 +208,7 @@ const Admin = () => {
   const updateMutation = useMutation({
     mutationFn: async ({ id, name, message }: { id: string; name: string; message: string }) => {
       const { error } = await supabase.functions.invoke("guestbook-admin", {
-        body: { action: "update", password: storedPassword, id, name, message },
+        body: { action: "update", token: adminToken, id, name, message },
       });
       if (error) throw error;
     },
