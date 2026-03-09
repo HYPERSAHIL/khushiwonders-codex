@@ -165,8 +165,9 @@ const Admin = () => {
         toast.error("Wrong password");
         return;
       }
-      setStoredPassword(password);
+      setAdminToken(data.token);
       setAuthenticated(true);
+      setPassword("");
       toast.success("Welcome, admin! 🔒");
     } catch {
       toast.error("Login failed - please try again");
