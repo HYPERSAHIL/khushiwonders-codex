@@ -22,6 +22,7 @@ const Index = () => {
     <>
       <CustomCursor />
       <CreditBadge />
+      <VaranasiWidget />
       
       <AnimatePresence>
         {!introComplete && <CinematicIntro onComplete={handleIntroComplete} />}
