@@ -81,7 +81,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const forwardedFor = req.headers.get("x-forwarded-for")?.split(",");
+    const clientIP = forwardedFor?.at(-1)?.trim() || "unknown";
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
