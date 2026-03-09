@@ -90,6 +90,31 @@ const ContactSection = () => {
               <p className="font-heading text-2xl font-semibold text-foreground">@khushiwonders</p>
             </div>
           </motion.a>
+
+          <motion.a
+            href="mailto:shuklakhushi20049@gmail.com"
+            variants={rotateIn}
+            whileHover={{
+              y: -5,
+              scale: 1.02,
+              boxShadow: "0 20px 50px rgba(139, 90, 43, 0.15)",
+              transition: { duration: 0.3 },
+            }}
+            whileTap={{ scale: 0.98 }}
+            className="mt-4 inline-flex items-center gap-4 px-10 py-5 glass-card rounded-2xl transition-colors duration-300 group"
+          >
+            <motion.div
+              className="w-14 h-14 rounded-full bg-gradient-to-br from-terracotta to-accent flex items-center justify-center"
+              whileHover={{ rotate: 10, scale: 1.1 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <Mail className="w-7 h-7 text-cream" />
+            </motion.div>
+            <div className="text-left">
+              <p className="font-body text-sm text-muted-foreground">Email me at</p>
+              <p className="font-heading text-xl font-semibold text-foreground">shuklakhushi20049@gmail.com</p>
+            </div>
+          </motion.a>
         </motion.div>
       </div>
     </section>
