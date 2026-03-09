@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Instagram, Heart, Sparkles } from "lucide-react";
+import { Instagram, Heart, Sparkles, Mail } from "lucide-react";
 import { staggerContainer, fadeUp, springUp, rotateIn, viewportOnce } from "@/lib/animations";
 
 const ContactSection = () => {
