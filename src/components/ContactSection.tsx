@@ -101,18 +101,18 @@ const ContactSection = () => {
               transition: { duration: 0.3 },
             }}
             whileTap={{ scale: 0.98 }}
-            className="mt-4 inline-flex items-center gap-4 px-10 py-5 glass-card rounded-2xl transition-colors duration-300 group"
+            className="mt-4 inline-flex items-center gap-4 px-6 md:px-10 py-5 glass-card rounded-2xl transition-colors duration-300 group"
           >
             <motion.div
-              className="w-14 h-14 rounded-full bg-gradient-to-br from-terracotta to-accent flex items-center justify-center"
+              className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br from-terracotta to-accent flex items-center justify-center flex-shrink-0"
               whileHover={{ rotate: 10, scale: 1.1 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
-              <Mail className="w-7 h-7 text-cream" />
+              <Mail className="w-6 h-6 md:w-7 md:h-7 text-cream" />
             </motion.div>
-            <div className="text-left">
+            <div className="text-left min-w-0">
               <p className="font-body text-sm text-muted-foreground">Email me at</p>
-              <p className="font-heading text-xl font-semibold text-foreground">shuklakhushi20049@gmail.com</p>
+              <p className="font-heading text-sm md:text-lg font-semibold text-foreground break-all">shuklakhushi20049@gmail.com</p>
             </div>
           </motion.a>
         </motion.div>
