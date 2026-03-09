@@ -161,7 +161,7 @@ const Admin = () => {
       const { data, error } = await supabase.functions.invoke("guestbook-admin", {
         body: { action: "verify", password },
       });
-      if (error && String(error).includes("401")) {
+      if (error || !data?.success) {
         toast.error("Wrong password");
         return;
       }
@@ -169,10 +169,7 @@ const Admin = () => {
       setAuthenticated(true);
       toast.success("Welcome, admin! 🔒");
     } catch {
-      // "Invalid action" means password passed — this is expected
-      setStoredPassword(password);
-      setAuthenticated(true);
-      toast.success("Welcome, admin! 🔒");
+      toast.error("Login failed - please try again");
     }
   };
 
