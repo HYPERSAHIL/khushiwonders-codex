@@ -47,7 +47,7 @@ const ITEMS_PER_PAGE = 15;
 const Admin = () => {
   const [password, setPassword] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
-  const [storedPassword, setStoredPassword] = useState("");
+  const [adminToken, setAdminToken] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editMessage, setEditMessage] = useState("");
