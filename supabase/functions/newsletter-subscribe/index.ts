@@ -89,10 +89,10 @@ Deno.serve(async (req) => {
     }
 
     const data = await res.json().catch(() => null);
-    const detail = data?.detail || data?.email_address?.[0] || "Subscription failed";
+    console.error("Buttondown API error:", res.status, data);
 
     return new Response(
-      JSON.stringify({ error: detail }),
+      JSON.stringify({ error: "Unable to subscribe. Please try again." }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {

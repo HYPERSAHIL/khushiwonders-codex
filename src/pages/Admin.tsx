@@ -47,7 +47,7 @@ const ITEMS_PER_PAGE = 15;
 const Admin = () => {
   const [password, setPassword] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
-  const [storedPassword, setStoredPassword] = useState("");
+  const [adminToken, setAdminToken] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editMessage, setEditMessage] = useState("");
@@ -165,8 +165,9 @@ const Admin = () => {
         toast.error("Wrong password");
         return;
       }
-      setStoredPassword(password);
+      setAdminToken(data.token);
       setAuthenticated(true);
+      setPassword("");
       toast.success("Welcome, admin! 🔒");
     } catch {
       toast.error("Login failed - please try again");
@@ -176,7 +177,7 @@ const Admin = () => {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.functions.invoke("guestbook-admin", {
-        body: { action: "delete", password: storedPassword, id },
+        body: { action: "delete", token: adminToken, id },
       });
       if (error) throw error;
     },
@@ -191,7 +192,7 @@ const Admin = () => {
     mutationFn: async (ids: string[]) => {
       const promises = ids.map((id) =>
         supabase.functions.invoke("guestbook-admin", {
-          body: { action: "delete", password: storedPassword, id },
+          body: { action: "delete", token: adminToken, id },
         })
       );
       await Promise.all(promises);
@@ -207,7 +208,7 @@ const Admin = () => {
   const updateMutation = useMutation({
     mutationFn: async ({ id, name, message }: { id: string; name: string; message: string }) => {
       const { error } = await supabase.functions.invoke("guestbook-admin", {
-        body: { action: "update", password: storedPassword, id, name, message },
+        body: { action: "update", token: adminToken, id, name, message },
       });
       if (error) throw error;
     },
