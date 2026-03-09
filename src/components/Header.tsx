@@ -16,30 +16,39 @@ const Header = () => {
   ];
 
   useEffect(() => {
+    let rafId = 0;
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-      
-      // Detect active section
-      const sections = ["contact", "gallery", "about"];
-      let currentSection = "#";
-      
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 150) {
-            currentSection = `#${section}`;
-            break;
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        setIsScrolled(window.scrollY > 50);
+
+        // Detect active section — batch all reads together
+        const sections = ["contact", "gallery", "about"];
+        let currentSection = "#";
+
+        for (const section of sections) {
+          const element = document.getElementById(section);
+          if (element) {
+            const rect = element.getBoundingClientRect();
+            if (rect.top <= 150) {
+              currentSection = `#${section}`;
+              break;
+            }
           }
         }
-      }
-      
-      setActiveSection(currentSection);
+
+        setActiveSection(currentSection);
+      });
     };
-    
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Initial check
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
