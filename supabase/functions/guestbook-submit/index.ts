@@ -59,7 +59,8 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const forwardedFor = req.headers.get("x-forwarded-for")?.split(",");
+    const clientIP = forwardedFor?.at(-1)?.trim() || "unknown";
 
     // 5 submissions per IP per hour
     if (await checkRateLimit(supabase, clientIP, "guestbook_submit", 5, 60)) {
