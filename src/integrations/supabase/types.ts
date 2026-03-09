@@ -35,6 +35,27 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          action: string
+          id: string
+          key: string
+          timestamp: string
+        }
+        Insert: {
+          action: string
+          id?: string
+          key: string
+          timestamp?: string
+        }
+        Update: {
+          action?: string
+          id?: string
+          key?: string
+          timestamp?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
