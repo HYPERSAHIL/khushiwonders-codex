@@ -6,6 +6,31 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+async function checkRateLimit(
+  supabase: ReturnType<typeof createClient>,
+  key: string,
+  action: string,
+  maxAttempts: number,
+  windowMinutes: number
+): Promise<boolean> {
+  const windowStart = new Date(Date.now() - windowMinutes * 60 * 1000).toISOString();
+  const { count } = await supabase
+    .from("rate_limits")
+    .select("*", { count: "exact", head: true })
+    .eq("key", key)
+    .eq("action", action)
+    .gte("timestamp", windowStart);
+  return (count ?? 0) >= maxAttempts;
+}
+
+async function recordAttempt(
+  supabase: ReturnType<typeof createClient>,
+  key: string,
+  action: string
+) {
+  await supabase.from("rate_limits").insert({ key, action });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -20,6 +45,23 @@ Deno.serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
+    // 3 subscriptions per IP per hour
+    if (await checkRateLimit(supabase, clientIP, "newsletter_subscribe", 3, 60)) {
+      return new Response(
+        JSON.stringify({ error: "Too many attempts. Please try again later." }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    await recordAttempt(supabase, clientIP, "newsletter_subscribe");
 
     const apiKey = Deno.env.get("BUTTONDOWN_API_KEY");
     if (!apiKey) {
