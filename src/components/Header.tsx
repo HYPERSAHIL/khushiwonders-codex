@@ -165,13 +165,26 @@ const Header = () => {
                   {link.label}
                 </motion.a>
               ))}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: navLinks.length * 0.1 }}
+              >
+                <Link
+                  to="/blog"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="font-heading text-2xl text-foreground hover:text-primary transition-colors"
+                >
+                  Blog
+                </Link>
+              </motion.div>
               <motion.a
                 href="https://www.instagram.com/khushiwonders/"
                 target="_blank"
                 rel="noopener noreferrer"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
+                transition={{ delay: (navLinks.length + 1) * 0.1 }}
                 className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-full font-body"
               >
                 <Instagram className="w-5 h-5" />
