@@ -113,6 +113,13 @@ const Header = () => {
                   )} />
                 </a>
               ))}
+              <Link
+                to="/blog"
+                className="font-body text-sm tracking-wide text-muted-foreground hover:text-primary transition-colors relative group"
+              >
+                Blog
+                <span className="absolute -bottom-1 left-0 h-0.5 bg-primary transition-all duration-300 w-0 group-hover:w-full" />
+              </Link>
               <a
                 href="https://www.instagram.com/khushiwonders/"
                 target="_blank"
