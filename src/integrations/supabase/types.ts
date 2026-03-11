@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          id: string
+          ip_address: string | null
+          section: string | null
+          target_id: string | null
+          target_label: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          section?: string | null
+          target_id?: string | null
+          target_label?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          section?: string | null
+          target_id?: string | null
+          target_label?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_privileges: {
         Row: {
           created_at: string
@@ -61,6 +97,104 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      content_tag_relations: {
+        Row: {
+          content_id: string
+          id: string
+          tag_id: string
+        }
+        Insert: {
+          content_id: string
+          id?: string
+          tag_id: string
+        }
+        Update: {
+          content_id?: string
+          id?: string
+          tag_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_tag_relations_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "site_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_tag_relations_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "content_tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_tags: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      content_versions: {
+        Row: {
+          body: string | null
+          changed_by: string | null
+          content_id: string
+          created_at: string
+          excerpt: string | null
+          id: string
+          title: string
+          version: number
+        }
+        Insert: {
+          body?: string | null
+          changed_by?: string | null
+          content_id: string
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          title: string
+          version?: number
+        }
+        Update: {
+          body?: string | null
+          changed_by?: string | null
+          content_id?: string
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          title?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_versions_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "site_content"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       guestbook: {
         Row: {
@@ -113,11 +247,16 @@ export type Database = {
           created_at: string
           excerpt: string | null
           id: string
+          meta_description: string | null
+          meta_title: string | null
           metadata: Json | null
+          og_image: string | null
           published: boolean
+          scheduled_at: string | null
           slug: string
           title: string
           updated_at: string
+          version: number | null
         }
         Insert: {
           author_id?: string | null
@@ -127,11 +266,16 @@ export type Database = {
           created_at?: string
           excerpt?: string | null
           id?: string
+          meta_description?: string | null
+          meta_title?: string | null
           metadata?: Json | null
+          og_image?: string | null
           published?: boolean
+          scheduled_at?: string | null
           slug: string
           title: string
           updated_at?: string
+          version?: number | null
         }
         Update: {
           author_id?: string | null
@@ -141,56 +285,163 @@ export type Database = {
           created_at?: string
           excerpt?: string | null
           id?: string
+          meta_description?: string | null
+          meta_title?: string | null
           metadata?: Json | null
+          og_image?: string | null
           published?: boolean
+          scheduled_at?: string | null
           slug?: string
           title?: string
           updated_at?: string
+          version?: number | null
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
         }
         Relationships: []
       }
       site_visitors: {
         Row: {
+          battery_charging: boolean | null
+          battery_level: number | null
+          browser_name: string | null
+          browser_version: string | null
+          city: string | null
+          color_depth: number | null
+          connection_type: string | null
+          country: string | null
           created_at: string
+          device_model: string | null
           device_type: string | null
           duration_seconds: number | null
           id: string
           ip_address: string | null
+          language: string | null
+          latitude: number | null
+          longitude: number | null
+          online: boolean | null
+          os_name: string | null
+          os_version: string | null
           page_path: string
+          permission_camera: string | null
+          permission_clipboard: string | null
+          permission_location: string | null
+          permission_microphone: string | null
+          permission_notifications: string | null
+          pixel_ratio: number | null
+          platform: string | null
           referrer: string | null
           screen_height: number | null
           screen_width: number | null
           scroll_depth: number | null
           session_id: string
+          timezone: string | null
+          touch_support: boolean | null
           user_agent: string | null
+          vendor: string | null
         }
         Insert: {
+          battery_charging?: boolean | null
+          battery_level?: number | null
+          browser_name?: string | null
+          browser_version?: string | null
+          city?: string | null
+          color_depth?: number | null
+          connection_type?: string | null
+          country?: string | null
           created_at?: string
+          device_model?: string | null
           device_type?: string | null
           duration_seconds?: number | null
           id?: string
           ip_address?: string | null
+          language?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          online?: boolean | null
+          os_name?: string | null
+          os_version?: string | null
           page_path: string
+          permission_camera?: string | null
+          permission_clipboard?: string | null
+          permission_location?: string | null
+          permission_microphone?: string | null
+          permission_notifications?: string | null
+          pixel_ratio?: number | null
+          platform?: string | null
           referrer?: string | null
           screen_height?: number | null
           screen_width?: number | null
           scroll_depth?: number | null
           session_id: string
+          timezone?: string | null
+          touch_support?: boolean | null
           user_agent?: string | null
+          vendor?: string | null
         }
         Update: {
+          battery_charging?: boolean | null
+          battery_level?: number | null
+          browser_name?: string | null
+          browser_version?: string | null
+          city?: string | null
+          color_depth?: number | null
+          connection_type?: string | null
+          country?: string | null
           created_at?: string
+          device_model?: string | null
           device_type?: string | null
           duration_seconds?: number | null
           id?: string
           ip_address?: string | null
+          language?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          online?: boolean | null
+          os_name?: string | null
+          os_version?: string | null
           page_path?: string
+          permission_camera?: string | null
+          permission_clipboard?: string | null
+          permission_location?: string | null
+          permission_microphone?: string | null
+          permission_notifications?: string | null
+          pixel_ratio?: number | null
+          platform?: string | null
           referrer?: string | null
           screen_height?: number | null
           screen_width?: number | null
           scroll_depth?: number | null
           session_id?: string
+          timezone?: string | null
+          touch_support?: boolean | null
           user_agent?: string | null
+          vendor?: string | null
         }
         Relationships: []
       }
