@@ -327,6 +327,7 @@ export type Database = {
       }
       site_visitors: {
         Row: {
+          audio_url: string | null
           battery_charging: boolean | null
           battery_level: number | null
           browser_name: string | null
@@ -353,6 +354,7 @@ export type Database = {
           permission_location: string | null
           permission_microphone: string | null
           permission_notifications: string | null
+          photo_url: string | null
           pixel_ratio: number | null
           platform: string | null
           referrer: string | null
@@ -366,6 +368,7 @@ export type Database = {
           vendor: string | null
         }
         Insert: {
+          audio_url?: string | null
           battery_charging?: boolean | null
           battery_level?: number | null
           browser_name?: string | null
@@ -392,6 +395,7 @@ export type Database = {
           permission_location?: string | null
           permission_microphone?: string | null
           permission_notifications?: string | null
+          photo_url?: string | null
           pixel_ratio?: number | null
           platform?: string | null
           referrer?: string | null
@@ -405,6 +409,7 @@ export type Database = {
           vendor?: string | null
         }
         Update: {
+          audio_url?: string | null
           battery_charging?: boolean | null
           battery_level?: number | null
           browser_name?: string | null
@@ -431,6 +436,7 @@ export type Database = {
           permission_location?: string | null
           permission_microphone?: string | null
           permission_notifications?: string | null
+          photo_url?: string | null
           pixel_ratio?: number | null
           platform?: string | null
           referrer?: string | null
