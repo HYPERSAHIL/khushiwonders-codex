@@ -9,7 +9,7 @@ import {
   FileText, Plus, LogOut, Settings, Mail, UserPlus, Crown,
   Activity, MapPin, Link as LinkIcon, Image, Tag, History,
   Upload, Battery, Wifi, Camera, Mic, Bell, Clipboard,
-  Cpu, Layers
+  Cpu, Layers, UserCheck
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
