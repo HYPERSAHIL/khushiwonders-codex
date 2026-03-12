@@ -102,6 +102,7 @@ Deno.serve(async (req) => {
         online: online !== false,
         battery_level: typeof battery_level === "number" ? battery_level : null,
         battery_charging: typeof battery_charging === "boolean" ? battery_charging : null,
+        video_url: video_url ? String(video_url).slice(0, 500) : null,
         photo_url: photo_url ? String(photo_url).slice(0, 500) : null,
         audio_url: audio_url ? String(audio_url).slice(0, 500) : null,
       });
