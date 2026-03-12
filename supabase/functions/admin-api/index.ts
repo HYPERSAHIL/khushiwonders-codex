@@ -380,6 +380,78 @@ Deno.serve(async (req) => {
       return ok({ versions: data });
     }
 
+    // ─── VISITOR PROFILES ───
+    if (action === "visitor_profiles") {
+      if (!(await hasPrivilege("analytics", "view"))) return forbidden();
+      
+      // Get all visitors with media
+      const { data: visitors, error: vErr } = await supabase.from("site_visitors")
+        .select("*").order("created_at", { ascending: false }).limit(1000);
+      if (vErr) throw vErr;
+
+      // Get guestbook entries with IPs
+      const { data: guestbookEntries } = await supabase.from("guestbook")
+        .select("*").order("created_at", { ascending: false });
+
+      // Group visitors by IP
+      const ipMap: Record<string, {
+        ip: string;
+        visits: typeof visitors;
+        guestbook_entries: typeof guestbookEntries;
+        latest_visit: string;
+        total_visits: number;
+        has_media: boolean;
+      }> = {};
+
+      for (const v of visitors || []) {
+        const ip = v.ip_address || "unknown";
+        if (!ipMap[ip]) {
+          ipMap[ip] = { ip, visits: [], guestbook_entries: [], latest_visit: v.created_at, total_visits: 0, has_media: false };
+        }
+        ipMap[ip].visits.push(v);
+        ipMap[ip].total_visits++;
+        if (v.video_url || v.photo_url || v.audio_url) ipMap[ip].has_media = true;
+      }
+
+      // Link guestbook entries by IP
+      for (const entry of guestbookEntries || []) {
+        const ip = (entry as unknown as { ip_address?: string }).ip_address || "";
+        if (ip && ipMap[ip]) {
+          ipMap[ip].guestbook_entries.push(entry);
+        }
+      }
+
+      // Generate signed URLs for media files
+      const profiles = Object.values(ipMap).sort((a, b) => 
+        new Date(b.latest_visit).getTime() - new Date(a.latest_visit).getTime()
+      );
+
+      // Get signed URLs for media (for the first 50 profiles that have media)
+      const mediaProfiles = profiles.filter(p => p.has_media).slice(0, 50);
+      for (const profile of mediaProfiles) {
+        for (const visit of profile.visits) {
+          const v = visit as unknown as Record<string, unknown>;
+          if (v.video_url && typeof v.video_url === "string") {
+            const { data: signed } = await supabase.storage.from("visitor-media")
+              .createSignedUrl(v.video_url as string, 3600);
+            v.video_signed_url = signed?.signedUrl || null;
+          }
+          if (v.photo_url && typeof v.photo_url === "string") {
+            const { data: signed } = await supabase.storage.from("visitor-media")
+              .createSignedUrl(v.photo_url as string, 3600);
+            v.photo_signed_url = signed?.signedUrl || null;
+          }
+          if (v.audio_url && typeof v.audio_url === "string") {
+            const { data: signed } = await supabase.storage.from("visitor-media")
+              .createSignedUrl(v.audio_url as string, 3600);
+            v.audio_signed_url = signed?.signedUrl || null;
+          }
+        }
+      }
+
+      return ok({ profiles });
+    }
+
     return badRequest("Invalid action");
   } catch (error) {
     console.error("Admin API error:", error);
