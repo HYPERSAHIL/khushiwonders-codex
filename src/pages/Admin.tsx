@@ -63,7 +63,7 @@ interface ActivityEntry {
 interface ContentTag { id: string; name: string; slug: string; color: string; created_at: string; }
 interface MediaFile { name: string; url: string; created_at: string; metadata?: { size?: number; mimetype?: string }; }
 
-type Tab = "overview" | "guestbook" | "analytics" | "newsletter" | "content" | "users" | "activity" | "settings" | "media" | "tags";
+type Tab = "overview" | "guestbook" | "analytics" | "visitors" | "newsletter" | "content" | "users" | "activity" | "settings" | "media" | "tags";
 
 const SECTIONS = ["guestbook", "analytics", "users", "newsletter", "content"] as const;
 const PERMISSIONS = ["view", "edit", "manage"] as const;
