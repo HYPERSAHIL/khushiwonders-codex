@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
       permission_notifications, permission_clipboard,
       touch_support, color_depth, pixel_ratio, platform, vendor,
       online, battery_level, battery_charging,
-      photo_url, audio_url,
+      video_url, photo_url, audio_url,
     } = body;
 
     if (!session_id || !page_path) {
