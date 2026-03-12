@@ -168,6 +168,7 @@ const Admin = () => {
     { id: "overview", label: "Overview", icon: Activity },
     { id: "guestbook", label: "Guestbook", icon: MessageCircle, section: "guestbook" },
     { id: "analytics", label: "Analytics", icon: BarChart3, section: "analytics" },
+    { id: "visitors", label: "Visitors", icon: UserCheck, section: "analytics" },
     { id: "content", label: "Content", icon: FileText, section: "content" },
     { id: "tags", label: "Tags", icon: Tag, section: "content" },
     { id: "media", label: "Media", icon: Image, section: "content" },
