@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import { VisitorProfilesTab } from "@/components/VisitorProfilesTab";
 
 // ─── Types ───
 interface GuestbookEntry { id: string; name: string; message: string; created_at: string; }
