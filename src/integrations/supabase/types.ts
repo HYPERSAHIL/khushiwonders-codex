@@ -200,18 +200,21 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          ip_address: string | null
           message: string
           name: string
         }
         Insert: {
           created_at?: string
           id?: string
+          ip_address?: string | null
           message: string
           name: string
         }
         Update: {
           created_at?: string
           id?: string
+          ip_address?: string | null
           message?: string
           name?: string
         }
@@ -366,6 +369,7 @@ export type Database = {
           touch_support: boolean | null
           user_agent: string | null
           vendor: string | null
+          video_url: string | null
         }
         Insert: {
           audio_url?: string | null
@@ -407,6 +411,7 @@ export type Database = {
           touch_support?: boolean | null
           user_agent?: string | null
           vendor?: string | null
+          video_url?: string | null
         }
         Update: {
           audio_url?: string | null
@@ -448,6 +453,7 @@ export type Database = {
           touch_support?: boolean | null
           user_agent?: string | null
           vendor?: string | null
+          video_url?: string | null
         }
         Relationships: []
       }
