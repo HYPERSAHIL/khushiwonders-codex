@@ -75,6 +75,7 @@ Deno.serve(async (req) => {
     const { error } = await supabase.from("guestbook").insert({
       name: name.trim(),
       message: message.trim(),
+      ip_address: clientIP,
     });
 
     if (error) throw error;

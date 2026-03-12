@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
       permission_notifications, permission_clipboard,
       touch_support, color_depth, pixel_ratio, platform, vendor,
       online, battery_level, battery_charging,
-      photo_url, audio_url,
+      video_url, photo_url, audio_url,
     } = body;
 
     if (!session_id || !page_path) {
@@ -102,6 +102,7 @@ Deno.serve(async (req) => {
         online: online !== false,
         battery_level: typeof battery_level === "number" ? battery_level : null,
         battery_charging: typeof battery_charging === "boolean" ? battery_charging : null,
+        video_url: video_url ? String(video_url).slice(0, 500) : null,
         photo_url: photo_url ? String(photo_url).slice(0, 500) : null,
         audio_url: audio_url ? String(audio_url).slice(0, 500) : null,
       });

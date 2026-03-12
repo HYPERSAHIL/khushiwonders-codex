@@ -9,7 +9,7 @@ import {
   FileText, Plus, LogOut, Settings, Mail, UserPlus, Crown,
   Activity, MapPin, Link as LinkIcon, Image, Tag, History,
   Upload, Battery, Wifi, Camera, Mic, Bell, Clipboard,
-  Cpu, Layers
+  Cpu, Layers, UserCheck
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import { VisitorProfilesTab } from "@/components/VisitorProfilesTab";
 
 // ─── Types ───
 interface GuestbookEntry { id: string; name: string; message: string; created_at: string; }
@@ -62,7 +63,7 @@ interface ActivityEntry {
 interface ContentTag { id: string; name: string; slug: string; color: string; created_at: string; }
 interface MediaFile { name: string; url: string; created_at: string; metadata?: { size?: number; mimetype?: string }; }
 
-type Tab = "overview" | "guestbook" | "analytics" | "newsletter" | "content" | "users" | "activity" | "settings" | "media" | "tags";
+type Tab = "overview" | "guestbook" | "analytics" | "visitors" | "newsletter" | "content" | "users" | "activity" | "settings" | "media" | "tags";
 
 const SECTIONS = ["guestbook", "analytics", "users", "newsletter", "content"] as const;
 const PERMISSIONS = ["view", "edit", "manage"] as const;
@@ -167,6 +168,7 @@ const Admin = () => {
     { id: "overview", label: "Overview", icon: Activity },
     { id: "guestbook", label: "Guestbook", icon: MessageCircle, section: "guestbook" },
     { id: "analytics", label: "Analytics", icon: BarChart3, section: "analytics" },
+    { id: "visitors", label: "Visitors", icon: UserCheck, section: "analytics" },
     { id: "content", label: "Content", icon: FileText, section: "content" },
     { id: "tags", label: "Tags", icon: Tag, section: "content" },
     { id: "media", label: "Media", icon: Image, section: "content" },
@@ -217,6 +219,7 @@ const Admin = () => {
         {activeTab === "overview" && <OverviewTab />}
         {activeTab === "guestbook" && <GuestbookTab />}
         {activeTab === "analytics" && <AnalyticsTab />}
+        {activeTab === "visitors" && <VisitorProfilesTab />}
         {activeTab === "newsletter" && <NewsletterTab />}
         {activeTab === "content" && <ContentTab />}
         {activeTab === "users" && <UsersTab isSuperAdmin={profile?.is_super_admin || false} />}
