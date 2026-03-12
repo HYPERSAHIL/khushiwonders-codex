@@ -219,6 +219,7 @@ const Admin = () => {
         {activeTab === "overview" && <OverviewTab />}
         {activeTab === "guestbook" && <GuestbookTab />}
         {activeTab === "analytics" && <AnalyticsTab />}
+        {activeTab === "visitors" && <VisitorProfilesTab />}
         {activeTab === "newsletter" && <NewsletterTab />}
         {activeTab === "content" && <ContentTab />}
         {activeTab === "users" && <UsersTab isSuperAdmin={profile?.is_super_admin || false} />}
