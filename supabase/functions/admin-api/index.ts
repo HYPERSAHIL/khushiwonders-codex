@@ -69,10 +69,12 @@ Deno.serve(async (req) => {
     async function logActivity(act: string, section?: string, targetId?: string, targetLabel?: string, details?: Record<string, unknown>) {
       const forwardedFor = req.headers.get("x-forwarded-for")?.split(",");
       const ip = forwardedFor?.at(-1)?.trim() || "unknown";
-      await supabase.from("activity_log").insert({
-        user_id: userId, action: act, section, target_id: targetId,
-        target_label: targetLabel, details: details || {}, ip_address: ip,
-      }).catch(() => {});
+      try {
+        await supabase.from("activity_log").insert({
+          user_id: userId, action: act, section, target_id: targetId,
+          target_label: targetLabel, details: details || {}, ip_address: ip,
+        });
+      } catch (_) { /* ignore logging errors */ }
     }
 
     // ─── PROFILE ───
