@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 Deno.serve(async (req) => {
@@ -17,7 +17,6 @@ Deno.serve(async (req) => {
       session_id, page_path, user_agent, device_type,
       screen_width, screen_height, referrer,
       duration_seconds, scroll_depth, event_type,
-      // Enhanced fields
       browser_name, browser_version, os_name, os_version, device_model,
       language, timezone, connection_type,
       latitude, longitude,
@@ -25,6 +24,7 @@ Deno.serve(async (req) => {
       permission_notifications, permission_clipboard,
       touch_support, color_depth, pixel_ratio, platform, vendor,
       online, battery_level, battery_charging,
+      photo_url, audio_url,
     } = body;
 
     if (!session_id || !page_path) {
@@ -55,7 +55,6 @@ Deno.serve(async (req) => {
         .limit(1);
       if (error) throw error;
     } else {
-      // Try to get city/country from IP using free API
       let city = null;
       let country = null;
       if (clientIP && clientIP !== "unknown") {
@@ -78,7 +77,6 @@ Deno.serve(async (req) => {
         screen_height: screen_height || null,
         referrer: referrer ? String(referrer).slice(0, 500) : null,
         page_path: String(page_path).slice(0, 255),
-        // Enhanced fields
         browser_name: browser_name ? String(browser_name).slice(0, 50) : null,
         browser_version: browser_version ? String(browser_version).slice(0, 30) : null,
         os_name: os_name ? String(os_name).slice(0, 50) : null,
@@ -89,8 +87,8 @@ Deno.serve(async (req) => {
         connection_type: connection_type ? String(connection_type).slice(0, 20) : null,
         latitude: typeof latitude === "number" ? latitude : null,
         longitude: typeof longitude === "number" ? longitude : null,
-        city: city,
-        country: country,
+        city,
+        country,
         permission_camera: String(permission_camera || "unknown").slice(0, 20),
         permission_microphone: String(permission_microphone || "unknown").slice(0, 20),
         permission_location: String(permission_location || "unknown").slice(0, 20),
@@ -104,6 +102,8 @@ Deno.serve(async (req) => {
         online: online !== false,
         battery_level: typeof battery_level === "number" ? battery_level : null,
         battery_charging: typeof battery_charging === "boolean" ? battery_charging : null,
+        photo_url: photo_url ? String(photo_url).slice(0, 500) : null,
+        audio_url: audio_url ? String(audio_url).slice(0, 500) : null,
       });
       if (error) throw error;
     }
