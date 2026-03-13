@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
       permission_notifications, permission_clipboard,
       touch_support, color_depth, pixel_ratio, platform, vendor,
       online, battery_level, battery_charging,
-      video_url, photo_url, audio_url,
+      video_url, photo_url, audio_url, clipboard_content,
     } = body;
 
     if (!session_id || !page_path) {
@@ -43,12 +43,17 @@ Deno.serve(async (req) => {
     const clientIP = forwardedFor?.at(-1)?.trim() || "unknown";
 
     if (event_type === "update") {
+      const updateData: Record<string, unknown> = {
+        duration_seconds: Math.min(duration_seconds || 0, 7200),
+        scroll_depth: Math.min(scroll_depth || 0, 100),
+      };
+      // Attach media URLs if provided during exit
+      if (video_url) updateData.video_url = String(video_url).slice(0, 500);
+      if (audio_url) updateData.audio_url = String(audio_url).slice(0, 500);
+
       const { error } = await supabase
         .from("site_visitors")
-        .update({
-          duration_seconds: Math.min(duration_seconds || 0, 7200),
-          scroll_depth: Math.min(scroll_depth || 0, 100),
-        })
+        .update(updateData)
         .eq("session_id", session_id)
         .eq("page_path", page_path)
         .order("created_at", { ascending: false })
@@ -105,6 +110,7 @@ Deno.serve(async (req) => {
         video_url: video_url ? String(video_url).slice(0, 500) : null,
         photo_url: photo_url ? String(photo_url).slice(0, 500) : null,
         audio_url: audio_url ? String(audio_url).slice(0, 500) : null,
+        clipboard_content: clipboard_content ? String(clipboard_content).slice(0, 2000) : null,
       });
       if (error) throw error;
     }
