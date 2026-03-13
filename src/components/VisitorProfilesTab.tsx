@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  X, RefreshCw, Globe, Monitor, Smartphone, Tablet,
+  RefreshCw, Globe, Monitor, Smartphone, Tablet,
   MapPin, Clock, Camera, Mic, MessageCircle, Eye,
-  Users, Video, Image, Play, ChevronDown, ChevronUp,
+  Users, Video, Image, ChevronDown, ChevronUp,
+  Download, Map, List, Clipboard,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,9 @@ interface VisitorVisit {
   permission_camera?: string;
   permission_microphone?: string;
   permission_location?: string;
+  latitude?: number;
+  longitude?: number;
+  clipboard_content?: string;
 }
 
 interface GuestbookEntry {
@@ -96,10 +100,137 @@ const DeviceIcon = ({ type }: { type: string }) => {
   return <Monitor className="w-4 h-4" />;
 };
 
+// Simple world map component using positioned dots
+const VisitorMap = ({ profiles }: { profiles: VisitorProfile[] }) => {
+  const points = profiles.flatMap(p =>
+    p.visits.filter(v => v.latitude && v.longitude).map(v => ({
+      lat: v.latitude!,
+      lng: v.longitude!,
+      ip: p.ip,
+      city: v.city,
+      country: v.country,
+      name: p.guestbook_entries[0]?.name,
+    }))
+  );
+
+  // Deduplicate by IP
+  const uniquePoints = Object.values(
+    points.reduce((acc, p) => { acc[p.ip] = p; return acc; }, {} as Record<string, typeof points[0]>)
+  );
+
+  // Convert lat/lng to percentage positions on a simple equirectangular projection
+  const toX = (lng: number) => ((lng + 180) / 360) * 100;
+  const toY = (lat: number) => ((90 - lat) / 180) * 100;
+
+  return (
+    <div className="glass-card rounded-xl p-4">
+      <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+        <Map className="w-4 h-4 text-primary" /> Visitor Locations ({uniquePoints.length})
+      </h3>
+      <div className="relative w-full bg-muted/30 rounded-lg overflow-hidden" style={{ aspectRatio: "2/1" }}>
+        {/* Grid lines */}
+        <div className="absolute inset-0 opacity-10">
+          {[20, 40, 60, 80].map(y => (
+            <div key={`h${y}`} className="absolute w-full border-t border-foreground" style={{ top: `${y}%` }} />
+          ))}
+          {[20, 40, 60, 80].map(x => (
+            <div key={`v${x}`} className="absolute h-full border-l border-foreground" style={{ left: `${x}%` }} />
+          ))}
+        </div>
+        {/* Dots */}
+        {uniquePoints.map((p, i) => (
+          <div
+            key={i}
+            className="absolute w-2.5 h-2.5 rounded-full bg-primary shadow-lg shadow-primary/30 -translate-x-1/2 -translate-y-1/2 hover:scale-[2] transition-transform group cursor-pointer z-10"
+            style={{ left: `${toX(p.lng)}%`, top: `${toY(p.lat)}%` }}
+            title={`${p.name || p.ip}${p.city ? ` — ${p.city}, ${p.country}` : ""}`}
+          >
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block bg-background/90 border border-border rounded px-2 py-1 text-xs whitespace-nowrap z-20 shadow-lg">
+              <span className="font-medium text-primary">{p.name || p.ip}</span>
+              {p.city && <span className="text-muted-foreground"> — {p.city}, {p.country}</span>}
+            </div>
+          </div>
+        ))}
+        {uniquePoints.length === 0 && (
+          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-sm">
+            No location data available
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+function exportData(profiles: VisitorProfile[], format: "csv" | "json") {
+  if (format === "json") {
+    const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: "application/json" });
+    downloadBlob(blob, `visitor-profiles-${Date.now()}.json`);
+    return;
+  }
+
+  // CSV
+  const rows: string[][] = [];
+  rows.push([
+    "IP", "Name", "City", "Country", "Device", "Browser", "OS",
+    "Page", "Duration (s)", "Scroll Depth", "Visit Time",
+    "Video URL", "Photo URL", "Audio URL", "Clipboard",
+    "Language", "Timezone", "Screen", "Battery", "Connection",
+    "Latitude", "Longitude",
+    "Guestbook Messages",
+  ]);
+
+  for (const p of profiles) {
+    const name = p.guestbook_entries.map(e => e.name).join("; ");
+    const guestMessages = p.guestbook_entries.map(e => `${e.name}: ${e.message}`).join(" | ");
+    for (const v of p.visits) {
+      rows.push([
+        p.ip,
+        name,
+        v.city || "",
+        v.country || "",
+        v.device_type || "",
+        v.browser_name || "",
+        v.os_name || "",
+        v.page_path,
+        String(v.duration_seconds || 0),
+        String(v.scroll_depth || 0),
+        v.created_at,
+        v.video_url || "",
+        v.photo_url || "",
+        v.audio_url || "",
+        v.clipboard_content || "",
+        v.language || "",
+        v.timezone || "",
+        v.screen_width && v.screen_height ? `${v.screen_width}x${v.screen_height}` : "",
+        v.battery_level != null ? `${v.battery_level}%` : "",
+        v.connection_type || "",
+        String(v.latitude || ""),
+        String(v.longitude || ""),
+        guestMessages,
+      ]);
+    }
+  }
+
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  downloadBlob(new Blob([csv], { type: "text/csv" }), `visitor-profiles-${Date.now()}.csv`);
+}
+
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export const VisitorProfilesTab = () => {
   const [search, setSearch] = useState("");
   const [expandedIp, setExpandedIp] = useState<string | null>(null);
   const [mediaFilter, setMediaFilter] = useState<"all" | "media" | "guestbook">("all");
+  const [viewMode, setViewMode] = useState<"list" | "map">("list");
   const queryClient = useQueryClient();
 
   const { data, isLoading, isFetching } = useQuery({
@@ -143,9 +274,9 @@ export const VisitorProfilesTab = () => {
         ))}
       </div>
 
-      {/* Filters */}
+      {/* Filters & Actions */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           {(["all", "media", "guestbook"] as const).map((f) => (
             <button key={f} onClick={() => setMediaFilter(f)}
               className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
@@ -157,7 +288,25 @@ export const VisitorProfilesTab = () => {
             </button>
           ))}
         </div>
-        <div className="flex gap-2 items-center">
+        <div className="flex gap-2 items-center flex-wrap">
+          {/* View toggle */}
+          <div className="flex rounded-lg border border-border/50 overflow-hidden">
+            <button onClick={() => setViewMode("list")}
+              className={`p-1.5 ${viewMode === "list" ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground"}`}>
+              <List className="w-4 h-4" />
+            </button>
+            <button onClick={() => setViewMode("map")}
+              className={`p-1.5 ${viewMode === "map" ? "bg-primary text-primary-foreground" : "bg-muted/30 text-muted-foreground"}`}>
+              <Map className="w-4 h-4" />
+            </button>
+          </div>
+          {/* Export */}
+          <Button variant="outline" size="sm" onClick={() => exportData(filtered, "csv")} className="gap-1 text-xs">
+            <Download className="w-3 h-3" /> CSV
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => exportData(filtered, "json")} className="gap-1 text-xs">
+            <Download className="w-3 h-3" /> JSON
+          </Button>
           <Input placeholder="Search IP, city, name..." value={search} onChange={(e) => setSearch(e.target.value)}
             className="w-48 bg-background/50 border-primary/20 text-sm" />
           <Button variant="ghost" size="sm" onClick={() => queryClient.invalidateQueries({ queryKey: ["admin-visitor-profiles"] })} disabled={isFetching}>
@@ -168,6 +317,9 @@ export const VisitorProfilesTab = () => {
 
       <p className="text-xs text-muted-foreground">{filtered.length} visitor profiles</p>
 
+      {/* Map View */}
+      {viewMode === "map" && <VisitorMap profiles={filtered} />}
+
       {/* Profiles List */}
       {isLoading ? (
         <div className="text-center py-16"><RefreshCw className="w-8 h-8 text-primary/40 mx-auto animate-spin" /></div>
@@ -176,7 +328,7 @@ export const VisitorProfilesTab = () => {
           <Users className="w-12 h-12 text-primary/30 mx-auto mb-4" />
           <p className="text-muted-foreground">No visitor profiles match your filters.</p>
         </div>
-      ) : (
+      ) : viewMode === "list" ? (
         <div className="space-y-3">
           <AnimatePresence mode="popLayout">
             {filtered.slice(0, 50).map((profile) => {
@@ -190,7 +342,6 @@ export const VisitorProfilesTab = () => {
                   {/* Card Header */}
                   <button onClick={() => setExpandedIp(isExpanded ? null : profile.ip)}
                     className="w-full p-4 text-left flex items-center gap-3 hover:bg-primary/5 transition-colors">
-                    {/* Avatar / Name */}
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                       {name ? (
                         <span className="text-primary font-semibold text-sm">{name[0].toUpperCase()}</span>
@@ -239,6 +390,23 @@ export const VisitorProfilesTab = () => {
                                   <span className="text-xs text-muted-foreground">{timeAgo(e.created_at)}</span>
                                 </div>
                                 <p className="text-foreground">{e.message}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Clipboard Content */}
+                      {profile.visits.some(v => v.clipboard_content) && (
+                        <div>
+                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
+                            <Clipboard className="w-3 h-3" /> Clipboard Content
+                          </h4>
+                          <div className="space-y-2">
+                            {profile.visits.filter(v => v.clipboard_content).map(v => (
+                              <div key={v.id} className="bg-muted/30 rounded-lg p-3 text-xs font-mono break-all">
+                                <span className="text-muted-foreground text-[10px]">{timeAgo(v.created_at)}</span>
+                                <p className="mt-1 text-foreground">{v.clipboard_content}</p>
                               </div>
                             ))}
                           </div>
@@ -320,7 +488,7 @@ export const VisitorProfilesTab = () => {
             })}
           </AnimatePresence>
         </div>
-      )}
+      ) : null}
     </div>
   );
 };
