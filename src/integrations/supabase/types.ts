@@ -336,6 +336,7 @@ export type Database = {
           browser_name: string | null
           browser_version: string | null
           city: string | null
+          clipboard_content: string | null
           color_depth: number | null
           connection_type: string | null
           country: string | null
@@ -378,6 +379,7 @@ export type Database = {
           browser_name?: string | null
           browser_version?: string | null
           city?: string | null
+          clipboard_content?: string | null
           color_depth?: number | null
           connection_type?: string | null
           country?: string | null
@@ -420,6 +422,7 @@ export type Database = {
           browser_name?: string | null
           browser_version?: string | null
           city?: string | null
+          clipboard_content?: string | null
           color_depth?: number | null
           connection_type?: string | null
           country?: string | null
